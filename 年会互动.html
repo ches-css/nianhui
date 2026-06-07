@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2026年度盛典</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --gold: #FFD700;
+            --gold-dark: #B8860B;
+            --red: #DC143C;
+            --red-dark: #8B0000;
+            --red-light: #FF6B6B;
+        }
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, var(--red-dark) 0%, var(--red) 50%, var(--gold-dark) 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        /* 导航 */
+        .nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        .nav-btn {
+            padding: 12px 24px;
+            border: 2px solid var(--gold);
+            background: transparent;
+            color: var(--gold);
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--gold);
+            color: var(--red-dark);
+        }
+        
+        /* 页面标题 */
+        .page-title {
+            text-align: center;
+            font-size: 2.5em;
+            color: var(--gold);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+        }
+        
+        /* 模块面板 */
+        .panel {
+            display: none;
+            background: rgba(0,0,0,0.4);
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid var(--gold);
+            animation: fadeIn 0.5s;
+        }
+        .panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* 签到墙 */
+        .checkin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .checkin-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            margin: 0 auto;
+            border: 3px solid #fff;
+            animation: pop 0.5s;
+        }
+        .checkin-name {
+            text-align: center;
+            font-size: 12px;
+            margin-top: 5px;
+            color: var(--gold);
+        }
+        @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+        .checkin-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .checkin-form input {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            border: 2px solid var(--gold);
+            border-radius: 30px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 16px;
+        }
+        .checkin-form input::placeholder { color: rgba(255,255,255,0.6); }
+        .checkin-form button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            border: none;
+            border-radius: 30px;
+            color: var(--red-dark);
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        /* 弹幕祝福 */
+        .barrage-container {
+            position: relative;
+            height: 300px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .barrage-track {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+        .barrage-item {
+            position: absolute;
+            white-space: nowrap;
+            font-size: 20px;
+            color: var(--gold);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+            animation: barrageMove 8s linear forwards;
+        }
+        @keyframes barrageMove { from { left: 100%; } to { left: -100%; } }
+        .barrage-form {
+            display: flex;
+            gap: 10px;
+        }
+        .barrage-form input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid var(--gold);
+            border-radius: 30px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 16px;
+        }
+        .barrage-form button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            border: none;
+            border-radius: 30px;
+            color: var(--red-dark);
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        /* 抽奖 */
+        .lottery-round {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .lottery-round button {
+            padding: 10px 20px;
+            border: 2px solid var(--gold);
+            background: transparent;
+            color: var(--gold);
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        .lottery-round button.active {
+            background: var(--gold);
+            color: var(--red-dark);
+        }
+        .lottery-display {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .lottery-name {
+            font-size: 1.5em;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+        .lottery-winner {
+            font-size: 3em;
+            color: var(--gold);
+            text-shadow: 0 0 20px var(--gold);
+            min-height: 80px;
+            animation: glow 1s infinite alternate;
+        }
+        @keyframes glow { from { text-shadow: 0 0 20px var(--gold); } to { text-shadow: 0 0 40px var(--gold), 0 0 60px var(--red); } }
+        .lottery-btn {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            border: none;
+            border-radius: 40px;
+            color: var(--red-dark);
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px 0;
+        }
+        .lottery-winners-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .winner-tag {
+            padding: 8px 16px;
+            background: var(--gold);
+            color: var(--red-dark);
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        /* 节目投票 */
+        .vote-list {
+            display: grid;
+            gap: 15px;
+        }
+        .vote-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        .vote-item:hover { border-color: var(--gold); }
+        .vote-item.winner {
+            border-color: var(--gold);
+            background: rgba(255,215,0,0.2);
+        }
+        .vote-number {
+            width: 40px;
+            height: 40px;
+            background: var(--gold);
+            color: var(--red-dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .vote-name { flex: 1; font-size: 1.2em; }
+        .vote-count {
+            font-size: 1.5em;
+            color: var(--gold);
+            min-width: 60px;
+            text-align: right;
+        }
+        .vote-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .vote-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--gold-dark));
+            transition: width 0.5s;
+        }
+        .vote-btn {
+            padding: 8px 20px;
+            background: var(--gold);
+            color: var(--red-dark);
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        /* 摇一摇 */
+        .shake-area {
+            text-align: center;
+            padding: 50px;
+        }
+        .shake-phone {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            border-radius: 30px;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+            animation: shake 0.5s infinite;
+            transition: transform 0.1s;
+        }
+        .shake-phone.active {
+            animation: shakeActive 0.1s infinite;
+        }
+        @keyframes shake { 
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        @keyframes shakeActive {
+            0%, 100% { transform: translateX(-10px) rotate(-10deg); }
+            50% { transform: translateX(10px) rotate(10deg); }
+        }
+        .shake-count {
+            font-size: 4em;
+            color: var(--gold);
+            text-shadow: 0 0 20px var(--gold);
+        }
+        .shake-hint {
+            color: rgba(255,255,255,0.7);
+            margin-top: 20px;
+            font-size: 1.2em;
+        }
+        .shake-ranking {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .ranking-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+        .ranking-card:first-child {
+            background: linear-gradient(135deg, rgba(255,215,0,0.3), rgba(255,215,0,0.1));
+            border: 2px solid var(--gold);
+        }
+        .ranking-position {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        .ranking-name { font-size: 1.2em; color: var(--gold); }
+        .ranking-score { font-size: 1.5em; margin-top: 5px; }
+        
+        /* 装饰 */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--gold);
+            animation: confettiFall 5s linear infinite;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .page-title { font-size: 1.8em; }
+            .nav { padding: 10px; gap: 5px; }
+            .nav-btn { padding: 8px 16px; font-size: 14px; }
+            .panel { padding: 15px; }
+            .checkin-avatar { width: 60px; height: 60px; font-size: 1.5em; }
+            .lottery-winner { font-size: 2em; }
+            .shake-count { font-size: 3em; }
+        }
+        
+        /* 彩蛋特效 */
+        .firework {
+            position: fixed;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            animation: firework 1s ease-out forwards;
+            pointer-events: none;
+            z-index: 1001;
+        }
+        @keyframes firework {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="page-title">🎊 2026年度盛典 🎊</h1>
+        
+        <nav class="nav">
+            <button class="nav-btn active" onclick="showPanel('checkin')">📝 签到墙</button>
+            <button class="nav-btn" onclick="showPanel('barrage')">💬 弹幕祝福</button>
+            <button class="nav-btn" onclick="showPanel('lottery')">🎰 抽奖</button>
+            <button class="nav-btn" onclick="showPanel('vote')">🗳️ 节目投票</button>
+            <button class="nav-btn" onclick="showPanel('shake')">📱 摇一摇</button>
+        </nav>
+        
+        <!-- 签到墙 -->
+        <div id="checkin" class="panel active">
+            <h2 style="color: var(--gold); margin-bottom: 20px; text-align: center;">员工签到</h2>
+            <form class="checkin-form" onsubmit="doCheckin(event)">
+                <input type="text" id="checkinName" placeholder="输入您的姓名" required>
+                <button type="submit">签到</button>
+            </form>
+            <div class="checkin-grid" id="checkinGrid"></div>
+        </div>
+        
+        <!-- 弹幕祝福 -->
+        <div id="barrage" class="panel">
+            <h2 style="color: var(--gold); margin-bottom: 20px; text-align: center;">弹幕祝福</h2>
+            <div class="barrage-container">
+                <div class="barrage-track" id="barrageTrack"></div>
+            </div>
+            <form class="barrage-form" onsubmit="sendBarrage(event)">
+                <input type="text" id="barrageText" placeholder="发送祝福语上墙" maxlength="20" required>
+                <button type="submit">发送</button>
+            </form>
+        </div>
+        
+        <!-- 抽奖 -->
+        <div id="lottery" class="panel">
+            <h2 style="color: var(--gold); margin-bottom: 20px; text-align: center;">幸运抽奖</h2>
+            <div class="lottery-round">
+                <button class="active" onclick="selectRound(1)">一等奖</button>
+                <button onclick="selectRound(2)">二等奖</button>
+                <button onclick="selectRound(3)">三等奖</button>
+                <button onclick="selectRound(4)">参与奖</button>
+            </div>
+            <div class="lottery-display">
+                <div class="lottery-name" id="lotteryName">一等奖 - 3名</div>
+                <div class="lottery-winner" id="lotteryWinner">等待抽取...</div>
+                <button class="lottery-btn" onclick="doLottery()">开始抽奖</button>
+                <div class="lottery-winners-list" id="lotteryWinners"></div>
+            </div>
+        </div>
+        
+        <!-- 节目投票 -->
+        <div id="vote" class="panel">
+            <h2 style="color: var(--gold); margin-bottom: 20px; text-align: center;">节目投票</h2>
+            <div class="vote-list" id="voteList"></div>
+        </div>
+        
+        <!-- 摇一摇 -->
+        <div id="shake" class="panel">
+            <h2 style="color: var(--gold); margin-bottom: 20px; text-align: center;">摇一摇大赛</h2>
+            <div class="shake-area">
+                <div class="shake-phone" id="shakePhone">📱</div>
+                <div class="shake-count" id="shakeCount">0</div>
+                <div class="shake-hint">使劲摇动手机！</div>
+                <button class="lottery-btn" onclick="startShake()">开始比赛</button>
+                <div class="shake-ranking" id="shakeRanking"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 数据存储
+        const data = {
+            checkins: [],
+            barrages: [],
+            lottery: {
+                1: { name: '一等奖 - 3名', count: 3, winners: [] },
+                2: { name: '二等奖 - 5名', count: 5, winners: [] },
+                3: { name: '三等奖 - 10名', count: 10, winners: [] },
+                4: { name: '参与奖 - 20名', count: 20, winners: [] }
+            },
+            programs: [
+                { id: 1, name: '开场舞《欢乐中国年》', votes: 0 },
+                { id: 2, name: '歌曲《明天会更好》', votes: 0 },
+                { id: 3, name: '小品《加班那些事》', votes: 0 },
+                { id: 4, name: '舞蹈《青春修炼手册》', votes: 0 },
+                { id: 5, name: '朗诵《我爱上班》', votes: 0 },
+                { id: 6, name: '魔术《见证奇迹》', votes: 0 }
+            ],
+            shake: {
+                active: false,
+                participants: [],
+                scores: {}
+            }
+        };
+        
+        // 页面切换
+        function showPanel(name) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(name).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // 签到
+        function doCheckin(e) {
+            e.preventDefault();
+            const name = document.getElementById('checkinName').value.trim();
+            if (!name) return;
+            if (data.checkins.includes(name)) {
+                alert('您已签到！');
+                return;
+            }
+            data.checkins.push(name);
+            renderCheckins();
+            document.getElementById('checkinName').value = '';
+            createFirework();
+        }
+        
+        function renderCheckins() {
+            const grid = document.getElementById('checkinGrid');
+            grid.innerHTML = data.checkins.map((name, i) => {
+                const emojis = ['👤', '👨', '👩', '🧑', '👴', '👵', '🦸', '🧙'];
+                return `<div style="text-align:center">
+                    <div class="checkin-avatar">${emojis[i % emojis.length]}</div>
+                    <div class="checkin-name">${name}</div>
+                </div>`;
+            }).join('');
+        }
+        
+        // 弹幕
+        function sendBarrage(e) {
+            e.preventDefault();
+            const text = document.getElementById('barrageText').value.trim();
+            if (!text) return;
+            data.barrages.push(text);
+            renderBarrage(text);
+            document.getElementById('barrageText').value = '';
+        }
+        
+        function renderBarrage(text) {
+            const track = document.getElementById('barrageTrack');
+            const item = document.createElement('div');
+            item.className = 'barrage-item';
+            item.textContent = text;
+            item.style.top = Math.random() * 80 + 10 + '%';
+            item.style.animationDuration = (5 + Math.random() * 5) + 's';
+            track.appendChild(item);
+            setTimeout(() => item.remove(), 10000);
+        }
+        
+        // 抽奖
+        let currentRound = 1;
+        function selectRound(round) {
+            currentRound = round;
+            document.querySelectorAll('.lottery-round button').forEach((b, i) => {
+                b.classList.toggle('active', i + 1 === round);
+            });
+            document.getElementById('lotteryName').textContent = data.lottery[round].name;
+            document.getElementById('lotteryWinner').textContent = '等待抽取...';
+            renderLotteryWinners();
+        }
+        
+        function doLottery() {
+            const round = data.lottery[currentRound];
+            const available = data.checkins.filter(n => !round.winners.includes(n));
+            if (available.length === 0) {
+                document.getElementById('lotteryWinner').textContent = '没有可抽取的人员';
+                return;
+            }
+            if (round.winners.length >= round.count) {
+                document.getElementById('lotteryWinner').textContent = '本轮已抽完';
+                return;
+            }
+            
+            let i = 0;
+            const interval = setInterval(() => {
+                document.getElementById('lotteryWinner').textContent = available[Math.floor(Math.random() * available.length)];
+                i++;
+                if (i > 20) {
+                    clearInterval(interval);
+                    const winner = available[Math.floor(Math.random() * available.length)];
+                    document.getElementById('lotteryWinner').textContent = winner;
+                    round.winners.push(winner);
+                    renderLotteryWinners();
+                    createFirework();
+                }
+            }, 100);
+        }
+        
+        function renderLotteryWinners() {
+            const list = document.getElementById('lotteryWinners');
+            list.innerHTML = data.lottery[currentRound].winners.map(w => `<span class="winner-tag">${w}</span>`).join('');
+        }
+        
+        // 投票
+        function renderVotes() {
+            const list = document.getElementById('voteList');
+            const total = data.programs.reduce((sum, p) => sum + p.votes, 0) || 1;
+            list.innerHTML = data.programs.map((p, i) => `
+                <div class="vote-item">
+                    <div class="vote-number">${i + 1}</div>
+                    <div class="vote-name">${p.name}</div>
+                    <div class="vote-count">${p.votes}</div>
+                    <button class="vote-btn" onclick="doVote(${p.id})">投票</button>
+                </div>
+                <div class="vote-bar"><div class="vote-bar-fill" style="width:${p.votes / total * 100}%"></div></div>
+            `).join('');
+        }
+        
+        function doVote(id) {
+            const program = data.programs.find(p => p.id === id);
+            if (program) {
+                program.votes++;
+                renderVotes();
+                createFirework();
+            }
+        }
+        
+        // 摇一摇
+        let shakeInterval;
+        function startShake() {
+            if (data.shake.active) {
+                data.shake.active = false;
+                clearInterval(shakeInterval);
+                document.getElementById('shakePhone').classList.remove('active');
+                document.querySelector('#shake button').textContent = '开始比赛';
+                renderShakeRanking();
+                return;
+            }
+            
+            data.shake.active = true;
+            data.shake.scores = {};
+            data.shake.participants = [...data.checkins];
+            data.shake.participants.forEach(name => data.shake.scores[name] = 0);
+            document.getElementById('shakeCount').textContent = '0';
+            document.getElementById('shakePhone').classList.add('active');
+            document.querySelector('#shake button').textContent = '结束比赛';
+            
+            // 模拟摇动（实际使用DeviceMotion API）
+            shakeInterval = setInterval(() => {
+                if (!data.shake.active) return;
+                const count = parseInt(document.getElementById('shakeCount').textContent);
+                document.getElementById('shakeCount').textContent = count + Math.floor(Math.random() * 10 + 1);
+                
+                // 随机给一个人加分
+                if (data.shake.participants.length > 0) {
+                    const randomPerson = data.shake.participants[Math.floor(Math.random() * data.shake.participants.length)];
+                    data.shake.scores[randomPerson] += Math.floor(Math.random() * 5 + 1);
+                }
+            }, 100);
+        }
+        
+        function renderShakeRanking() {
+            const ranking = document.getElementById('shakeRanking');
+            const sorted = Object.entries(data.shake.scores).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+            ranking.innerHTML = sorted.map(([name, score], i) => `
+                <div class="ranking-card">
+                    <div class="ranking-position">${medals[i]}</div>
+                    <div class="ranking-name">${name}</div>
+                    <div class="ranking-score">${score}分</div>
+                </div>
+            `).join('');
+        }
+        
+        // 特效
+        function createFirework() {
+            const colors = ['#FFD700', '#FF6B6B', '#DC143C', '#FF4500', '#FFA500'];
+            for (let i = 0; i < 30; i++) {
+                const firework = document.createElement('div');
+                firework.className = 'firework';
+                firework.style.left = Math.random() * 100 + 'vw';
+                firework.style.top = Math.random() * 50 + 25 + 'vh';
+                firework.style.background = colors[Math.floor(Math.random() * colors.length)];
+                firework.style.width = firework.style.height = Math.random() * 10 + 5 + 'px';
+                document.body.appendChild(firework);
+                setTimeout(() => firework.remove(), 1000);
+            }
+        }
+        
+        // 创建彩屑背景
+        function createConfetti() {
+            const colors = ['#FFD700', '#DC143C', '#FF6B6B', '#FFA500'];
+            for (let i = 0; i < 20; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 5 + 's';
+                confetti.style.animationDuration = (3 + Math.random() * 3) + 's';
+                document.body.appendChild(confetti);
+            }
+        }
+        
+        // 初始化
+        renderVotes();
+        createConfetti();
+        
+        // 示例弹幕
+        setTimeout(() => renderBarrage('祝大家新年快乐！🎉'), 1000);
+        setTimeout(() => renderBarrage('2026再创辉煌！'), 3000);
+    </script>
+</body>
+</html>
